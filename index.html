@@ -11,9 +11,9 @@
             theme: {
                 extend: {
                     colors: {
-                        brandPurple: '#BD519D',
-                        brandBlue: '#4271B7',
-                        brandGreen: '#1A9A48',
+                        brandPurple: '#9D3B82',
+                        brandBlue: '#335B99',
+                        brandGreen: '#147A38',
                         bgLight: '#F9F6F3'
                     }
                 }
@@ -33,55 +33,71 @@
         }
         /* Scrollbar customization for visual canvas scrolling */
         ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
+            width: 8px;
+            height: 8px;
         }
         ::-webkit-scrollbar-track {
             background: transparent;
         }
         ::-webkit-scrollbar-thumb {
-            background: #CBD5E1;
+            background: #94A3B8;
             border-radius: 4px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: #94A3B8;
+            background: #64748B;
         }
         /* Grid background look for flow canvas workspace */
         .canvas-grid-bg {
             background-size: 20px 20px;
-            background-image: linear-gradient(to right, #f1f5f9 1px, transparent 1px),
-                              linear-gradient(to bottom, #f1f5f9 1px, transparent 1px);
+            background-image: linear-gradient(to right, #e2e8f0 1px, transparent 1px),
+                              linear-gradient(to bottom, #e2e8f0 1px, transparent 1px);
         }
     </style>
 </head>
-<body class="bg-bgLight text-slate-800 min-h-screen flex flex-col font-sans select-none">
+<body class="bg-bgLight text-slate-900 min-h-screen flex flex-col font-sans select-none">
 
-    <header class="bg-white border-b-2 border-slate-100 px-6 py-4 flex flex-col sm:flex-row justify-between items-center gap-4 sticky top-0 z-30 shadow-sm">
+    <header class="bg-white border-b-2 border-slate-200 px-6 py-4 flex flex-col sm:flex-row justify-between items-center gap-4 sticky top-0 z-30 shadow-sm">
         <div class="flex items-center gap-3">
             <div class="flex gap-1 items-end"><a href="https://dayofai.org"><img src="./images/doai_logo.png" class="w-[51px]" alt="Day of AI"></a></div>
             <div>
-                <span class="text-xl font-semibold text-brandBlue tracking-widest uppercase">Chatbot<br/>Playground</span>
+                <span class="text-xl font-bold text-brandBlue tracking-widest uppercase">Chatbot<br/>Playground</span>
             </div>
         </div>
         
         <div class="flex flex-wrap items-center gap-3">
-            <button onclick="startTutorial()" class="px-4 py-2 border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-600 font-bold text-sm rounded-full transition-all">
+            <button onclick="startTutorial()" class="px-4 py-2 border border-slate-300 hover:border-slate-400 hover:bg-slate-50 text-slate-700 font-bold text-sm rounded-full transition-all">
                 Tutorial Guide
             </button>
             
             <div class="flex items-center gap-2">
                 <input type="file" id="importFileInput" accept=".json" class="hidden" onchange="importChatbot(event)">
                 
-                <select id="workflowSelector" onchange="handleWorkflowSelection(this)" class="px-4 py-2 border border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50 text-slate-600 font-bold text-sm rounded-full transition-all outline-none cursor-pointer shadow-sm">
+                <select id="workflowSelector" onchange="handleWorkflowSelection(this)" class="px-4 py-2 border border-slate-300 hover:border-slate-400 bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm rounded-full transition-all outline-none cursor-pointer shadow-sm">
                     <option value="" disabled selected>Load/Import File</option>
                     <option value="dinner-chatbot.json">Template: Dinner Chatbot</option>
                     <option value="emoti-chatbot.json">Template: EmotiBot</option>
                     <option value="upload">Upload Custom JSON File...</option>
                 </select>
 
-                <button onclick="exportChatbot()" class="px-4 py-2 border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-600 font-bold text-sm rounded-full transition-all shadow-sm">
+                <button onclick="exportChatbot()" class="px-4 py-2 border border-slate-300 hover:border-slate-400 hover:bg-slate-50 text-slate-700 font-bold text-sm rounded-full transition-all shadow-sm">
                     Export File
                 </button>
+
+                <!-- Hamburger Menu -->
+                <div class="relative">
+                    <button id="hamburgerBtn" onclick="toggleMainMenu(event)" class="p-2 border border-slate-300 hover:border-slate-400 hover:bg-slate-50 text-slate-700 rounded-full transition-all shadow-sm" title="More options" aria-label="More options">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+
+                    <div id="mainMenuDropdown" class="hidden absolute right-0 mt-2 w-64 bg-white border border-slate-300 rounded-2xl shadow-xl p-2 z-50">
+                        <button onclick="triggerGrowFlowchartAI()" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold text-brandPurple hover:bg-pink-50 transition-colors flex items-center gap-2">
+                            <span aria-hidden="true">✨</span>
+                            <span>Grow Flowchart with AI</span>
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     </header>
@@ -89,88 +105,92 @@
     <main class="flex-1 p-4 md:p-8 max-w-7xl w-full mx-auto flex flex-col gap-6">
         
         <div class="flex justify-center">
-            <div class="flex bg-slate-200/70 p-1.5 rounded-full border border-slate-200/80 shadow-inner">
-                <button id="buildTabBtn" onclick="switchTab('build')" class="px-8 py-2.5 text-m font-bold rounded-full transition-all duration-200 bg-brandPurple text-white shadow-sm">
+            <div class="flex bg-slate-200 p-1.5 rounded-full border border-slate-300 shadow-inner">
+                <button id="buildTabBtn" onclick="switchTab('build')" class="px-8 py-2.5 text-base font-bold rounded-full transition-all duration-200 bg-brandPurple text-white shadow-sm">
                     🛠️ Build Mode
                 </button>
-                <button id="testTabBtn" onclick="switchTab('test')" class="px-8 py-2.5 text-m font-bold rounded-full transition-all duration-200 text-slate-600 hover:text-slate-900">
+                <button id="testTabBtn" onclick="switchTab('test')" class="px-8 py-2.5 text-base font-bold rounded-full transition-all duration-200 text-slate-700 hover:text-slate-900">
                     💬 Test Mode
                 </button>
             </div>
         </div>
         
-        <div id="buildPanel" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- CANVAS-FIRST BUILD PANEL -->
+        <div id="buildPanel" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             
-            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 md:p-8 shadow-sm transition-all h-[600px] flex flex-col">
-                <div class="flex justify-between items-center border-b border-slate-100 pb-4 mb-6">
-                    <div class="flex items-center gap-3">
-                        <button id="backBtn" onclick="goBack()" class="hidden px-3 py-1.5 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors">
-                            Back
-                        </button>
-                        <span id="activeNodeBadge" class="px-3 py-1 bg-blue-50 text-brandBlue text-xs font-bold rounded-full uppercase tracking-wider">
-                            Active Block: Welcome Greeting
-                        </span>
-                    </div>
-                    <span class="text-xs text-slate-400 font-semibold" id="nodeIdLabel">ID: root</span>
-                </div>
-
-                <div id="editorWorkspace" class="flex-1 overflow-y-auto pr-1">
-                    </div>
-            </div>
-
-            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col h-[600px]">
-                <div class="border-b border-slate-100 pb-4 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <!-- LEFT (2/3): Interactive Flowchart Map Canvas -->
+            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-300 p-5 shadow-sm flex flex-col h-[660px]">
+                <div class="border-b border-slate-200 pb-3 mb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
-                        <h2 class="font-bold text-slate-800">Flowchart Map</h2>
-                        <p class="text-[11px] text-slate-400 mt-0.5">Scroll to Zoom. Drag to Pan canvas around.</p>
+                        <h2 class="text-base font-bold text-slate-900">Flowchart Canvas</h2>
+                        <p class="text-xs text-slate-600 mt-0.5">Click a node to edit on the right. Click <strong>+</strong> to branch or <strong>×</strong> to delete. Scroll to zoom, drag to pan.</p>
                     </div>
-                    <button onclick="resetZoomPan()" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 text-[10px] font-bold rounded-md transition-colors">
+                    <button onclick="resetZoomPan()" class="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold rounded-lg transition-colors shrink-0">
                         Reset View
                     </button>
                 </div>
                 
-                <div id="flowMapContainer" class="flex-1 relative overflow-hidden bg-slate-50 border border-slate-100 rounded-xl canvas-grid-bg cursor-grab active:cursor-grabbing">
+                <div id="flowMapContainer" class="flex-1 relative overflow-hidden bg-slate-50 border border-slate-200 rounded-xl canvas-grid-bg cursor-grab active:cursor-grabbing">
                     <div id="flowCanvas" class="absolute transform-gpu" style="transform-origin: 0 0;">
                         <svg id="flowSVG" class="absolute pointer-events-none z-5" style="width:100%; height:100%;">
                             <defs>
-                                <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-                                    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#94A3B8"/>
+                                <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
                                 </marker>
                             </defs>
                         </svg>
-                        <div id="flowNodesContainer" class="absolute inset-0 z-10 pointer-events-none"></div>
+                        <div id="flowLabelsContainer" class="absolute inset-0 z-10 pointer-events-none"></div>
+                        <div id="flowNodesContainer" class="absolute inset-0 z-20 pointer-events-none"></div>
                     </div>
+                </div>
+            </div>
+
+            <!-- RIGHT (1/3): Node Inspector Sidebar -->
+            <div class="bg-white rounded-2xl border border-slate-300 p-5 shadow-sm transition-all h-[660px] flex flex-col">
+                <div class="flex justify-between items-center border-b border-slate-200 pb-3 mb-4 gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <button id="backBtn" onclick="goBack()" class="hidden px-2.5 py-1 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg transition-colors" aria-label="Go back">
+                            ←
+                        </button>
+                        <span id="activeNodeBadge" class="px-3 py-1 bg-blue-50 border border-blue-200 text-brandBlue text-xs font-bold rounded-full uppercase tracking-wider truncate">
+                            Welcome Greeting
+                        </span>
+                    </div>
+                    <span class="text-xs text-slate-600 font-semibold shrink-0" id="nodeIdLabel">ID: root</span>
+                </div>
+
+                <div id="editorWorkspace" class="flex-1 overflow-y-auto pr-1">
                 </div>
             </div>
 
         </div>
 
         <div id="testPanel" class="hidden max-w-xl mx-auto w-full">
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-md overflow-hidden flex flex-col h-[600px]">
+            <div class="bg-white rounded-2xl border border-slate-300 shadow-md overflow-hidden flex flex-col h-[620px]">
                 
-                <div class="bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between">
+                <div class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 rounded-full bg-brandBlue flex items-center justify-center text-white font-black shadow-sm text-lg">
                             🤖
                         </div>
                         <div>
                             <h3 class="font-bold text-slate-900 leading-tight">My Custom Bot</h3>
-                            <span class="flex items-center gap-1.5 text-xs text-emerald-600 font-semibold">
-                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Online
+                            <span class="flex items-center gap-1.5 text-xs text-emerald-700 font-bold">
+                                <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span> Online
                             </span>
                         </div>
                     </div>
-                    <button onclick="resetSimulation()" class="text-xs font-bold text-slate-500 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-lg transition-colors">
+                    <button onclick="resetSimulation()" class="text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 px-3 py-2 rounded-lg transition-colors">
                         Restart Chat
                     </button>
                 </div>
 
-                <div id="chatDisplay" class="flex-1 p-6 overflow-y-auto bg-slate-50/50 flex flex-col gap-4">
-                    </div>
+                <div id="chatDisplay" class="flex-1 p-6 overflow-y-auto bg-slate-50 flex flex-col gap-4">
+                </div>
 
-                <div class="p-4 bg-white border-t border-slate-100 min-h-[72px] flex items-center justify-center">
+                <div class="p-4 bg-white border-t border-slate-200 min-h-[76px] flex items-center justify-center">
                     <div id="chatChoiceControls" class="flex flex-wrap gap-2 justify-center">
-                        </div>
+                    </div>
                 </div>
 
             </div>
@@ -185,18 +205,18 @@
 
     <div id="tourModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-300">
         <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden transform scale-95 transition-transform duration-300 flex flex-col min-h-[380px]">
-            <div class="w-full bg-slate-100 h-2 flex">
+            <div class="w-full bg-slate-200 h-2 flex">
                 <div id="tourProgress" class="bg-brandPurple h-full transition-all duration-300" style="width: 20%"></div>
             </div>
             <div class="p-6 md:p-8 flex-1 flex flex-col justify-between">
                 <div id="tourContent" class="space-y-4">
-                    </div>
-                <div class="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between">
-                    <button onclick="closeTutorial()" class="text-xs font-bold text-slate-400 hover:text-slate-600 tracking-wider uppercase transition-colors">
+                </div>
+                <div class="mt-8 pt-4 border-t border-slate-200 flex items-center justify-between">
+                    <button onclick="closeTutorial()" class="text-xs font-bold text-slate-600 hover:text-slate-900 tracking-wider uppercase transition-colors">
                         Skip Tour
                     </button>
                     <div class="flex gap-2">
-                        <button id="tourPrevBtn" onclick="prevTutorialStep()" class="px-4 py-2 border border-slate-200 text-slate-600 font-bold text-sm rounded-full hover:bg-slate-50 transition-all disabled:opacity-40">
+                        <button id="tourPrevBtn" onclick="prevTutorialStep()" class="px-4 py-2 border border-slate-300 text-slate-700 font-bold text-sm rounded-full hover:bg-slate-50 transition-all disabled:opacity-40">
                             Back
                         </button>
                         <button id="tourNextBtn" onclick="nextTutorialStep()" class="px-5 py-2 bg-brandBlue hover:bg-opacity-90 text-white font-bold text-sm rounded-full transition-all shadow-md">
@@ -229,8 +249,12 @@
             isDragging: false,
             startX: 0,
             startY: 0,
-	    needsSnap: true
+            needsSnap: true,
+            needsFocus: false
         };
+
+        // Track which node currently has the "+" quick-add popover open
+        let openAddMenuNodeId = null;
 
         // --- GLOBAL APPARATUS INITIALIZATION SETUP ---
         window.addEventListener('DOMContentLoaded', () => {
@@ -238,7 +262,30 @@
             renderEditor();
             renderFlowMap();
             setTimeout(startTutorial, 600);
+
+            // Close hamburger menu when clicking outside
+            document.addEventListener('click', (e) => {
+                const dropdown = document.getElementById('mainMenuDropdown');
+                const btn = document.getElementById('hamburgerBtn');
+                if (dropdown && btn && !dropdown.contains(e.target) && !btn.contains(e.target)) {
+                    dropdown.classList.add('hidden');
+                }
+            });
         });
+
+        // --- HAMBURGER MENU ---
+        function toggleMainMenu(event) {
+            event.stopPropagation();
+            const dropdown = document.getElementById('mainMenuDropdown');
+            dropdown.classList.toggle('hidden');
+        }
+
+        function triggerGrowFlowchartAI() {
+            const dropdown = document.getElementById('mainMenuDropdown');
+            dropdown.classList.add('hidden');
+            // Stub for Phase 2: Dynamic Markdown script & AI mini-tour
+            showNotification("Coming in Phase 2: Grow Flowchart with AI!", "✨");
+        }
 
         // --- TAB SWITCHER LOGIC ---
         function switchTab(tab) {
@@ -248,15 +295,15 @@
             const testPanel = document.getElementById('testPanel');
 
             if (tab === 'build') {
-                buildBtn.className = "px-8 py-2.5 text-m font-bold rounded-full transition-all duration-200 bg-brandPurple text-white shadow-sm";
-                testBtn.className = "px-8 py-2.5 text-m font-bold rounded-full transition-all duration-200 text-slate-600 hover:text-slate-900";
+                buildBtn.className = "px-8 py-2.5 text-base font-bold rounded-full transition-all duration-200 bg-brandPurple text-white shadow-sm";
+                testBtn.className = "px-8 py-2.5 text-base font-bold rounded-full transition-all duration-200 text-slate-700 hover:text-slate-900";
                 buildPanel.classList.remove('hidden');
                 testPanel.classList.add('hidden');
                 renderEditor();
                 renderFlowMap();
             } else {
-                buildBtn.className = "px-8 py-2.5 text-m font-bold rounded-full transition-all duration-200 text-slate-600 hover:text-slate-900";
-                testBtn.className = "px-8 py-2.5 text-m font-bold rounded-full transition-all duration-200 bg-brandGreen text-white shadow-sm";
+                buildBtn.className = "px-8 py-2.5 text-base font-bold rounded-full transition-all duration-200 text-slate-700 hover:text-slate-900";
+                testBtn.className = "px-8 py-2.5 text-base font-bold rounded-full transition-all duration-200 bg-brandGreen text-white shadow-sm";
                 buildPanel.classList.add('hidden');
                 testPanel.classList.remove('hidden');
                 resetSimulation();
@@ -293,7 +340,7 @@
         function linkifyText(escapedStr, speaker) {
             const urlRegex = /(https?:\/\/[^\s]+)/g;
             const linkClass = speaker === 'bot' 
-                ? 'underline text-sky-200 hover:text-white font-bold transition-all decoration-2' 
+                ? 'underline text-sky-100 hover:text-white font-bold transition-all decoration-2' 
                 : 'underline text-emerald-100 hover:text-white font-bold transition-all decoration-2';
             return escapedStr.replace(urlRegex, function(url) {
                 return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="${linkClass}">${url}</a>`;
@@ -335,7 +382,6 @@
             if (chosenValue === "upload") {
                 document.getElementById('importFileInput').click();
             } else {
-                // Fetch template data payload relative to GitHub repository domain
                 fetch(chosenValue)
                     .then(response => {
                         if (!response.ok) throw new Error("Network template file down.");
@@ -349,7 +395,7 @@
                         showNotification("Could not fetch remote template workflow.");
                     });
             }
-            selectElement.value = ""; // Reset value select marker context
+            selectElement.value = "";
         }
 
         function triggerImport() {
@@ -379,7 +425,9 @@
                 appState.nodes = payload.nodes;
                 appState.activeNodeId = "root";
                 appState.historyStack = [];
-		appState.needsSnap = true; // Snap viewport onto the new file's root node
+                openAddMenuNodeId = null;
+                appState.needsSnap = true;
+                appState.needsFocus = false;
                 resetZoomPan();
                 renderEditor();
                 renderFlowMap();
@@ -388,21 +436,32 @@
             }
         }
 
-        // --- NODE ARQUITECTURE METHODS ---
+        // --- NODE ARCHITECTURE METHODS ---
         function addBranch(isNextLinear = false) {
             const currentNode = appState.nodes[appState.activeNodeId];
+            const hasAutoContinue = currentNode.branches.some(b => b.isNext);
+            const hasChoices = currentNode.branches.some(b => !b.isNext);
 
-            if (isNextLinear && currentNode.branches.some(b => b.isNext)) {
-                showNotification("A 'Next' step block already exists for this node!");
+            // Hard guards: mutual exclusivity between "Bot Continues" and "User Responses"
+            if (isNextLinear && hasAutoContinue) {
+                showNotification("This step already has a 'Bot Continues' path.");
+                return;
+            }
+            if (isNextLinear && hasChoices) {
+                showNotification("Remove user choices first to use 'Bot Continues'.");
+                return;
+            }
+            if (!isNextLinear && hasAutoContinue) {
+                showNotification("Remove 'Bot Continues' first to add user choices.");
                 return;
             }
 
             const uniqueId = "node_" + Math.random().toString(36).substr(2, 9);
-            const branchLabel = isNextLinear ? "Next" : `Choice option ${currentNode.branches.length + 1}`;
+            const branchLabel = isNextLinear ? "Auto-continue" : `Choice option ${currentNode.branches.length + 1}`;
 
             appState.nodes[uniqueId] = {
                 id: uniqueId,
-                title: isNextLinear ? `Next Path` : `Response: "${branchLabel}"`,
+                title: isNextLinear ? `Bot Continues` : `Response: "${branchLabel}"`,
                 text: "",
                 type: "message",
                 branches: []
@@ -415,6 +474,53 @@
                 isEnd: false
             });
 
+            // Auto-focus the new node only for "Bot Continues" so the user can type immediately
+            if (isNextLinear) {
+                appState.historyStack.push(appState.activeNodeId);
+                appState.activeNodeId = uniqueId;
+                appState.needsFocus = true;
+            }
+
+            renderEditor();
+            renderFlowMap();
+        }
+
+        function deleteNode(nodeId) {
+            if (nodeId === "root") return;
+            const node = appState.nodes[nodeId];
+            if (!node) return;
+
+            const hasChildren = (node.branches || []).length > 0;
+            if (hasChildren) {
+                const confirmed = confirm("Delete this step and all steps underneath it?");
+                if (!confirmed) return;
+            }
+
+            function purgeSubtree(id) {
+                const target = appState.nodes[id];
+                if (!target) return;
+                (target.branches || []).forEach(b => purgeSubtree(b.targetId));
+                delete appState.nodes[id];
+            }
+
+            let parentId = "root";
+            Object.keys(appState.nodes).forEach(id => {
+                const n = appState.nodes[id];
+                const idx = (n.branches || []).findIndex(b => b.targetId === nodeId);
+                if (idx !== -1) {
+                    parentId = id;
+                    n.branches.splice(idx, 1);
+                }
+            });
+
+            purgeSubtree(nodeId);
+
+            if (appState.activeNodeId === nodeId || !appState.nodes[appState.activeNodeId]) {
+                appState.activeNodeId = parentId;
+                appState.historyStack = [];
+            }
+            openAddMenuNodeId = null;
+
             renderEditor();
             renderFlowMap();
         }
@@ -422,18 +528,13 @@
         function removeBranch(index) {
             const currentNode = appState.nodes[appState.activeNodeId];
             const targetId = currentNode.branches[index].targetId;
-
-            delete appState.nodes[targetId];
-            currentNode.branches.splice(index, 1);
-
-            renderEditor();
-            renderFlowMap();
+            deleteNode(targetId);
         }
 
         function setNodeAsEnd() {
             const currentNode = appState.nodes[appState.activeNodeId];
             if (currentNode.branches.length > 0) {
-                const confirmed = confirm("Are you sure? Converting this node to an End node will delete all its child choices.");
+                const confirmed = confirm("Are you sure? Converting this step to an End step will delete all its child choices.");
                 if (!confirmed) return;
             }
             currentNode.branches = [];
@@ -452,6 +553,8 @@
         function navigateTo(targetId) {
             appState.historyStack.push(appState.activeNodeId);
             appState.activeNodeId = targetId;
+            openAddMenuNodeId = null;
+            appState.needsFocus = true;
             renderEditor();
             renderFlowMap();
         }
@@ -459,12 +562,14 @@
         function goBack() {
             if (appState.historyStack.length > 0) {
                 appState.activeNodeId = appState.historyStack.pop();
+                openAddMenuNodeId = null;
+                appState.needsFocus = true;
                 renderEditor();
                 renderFlowMap();
             }
         }
 
-        // --- VISUAL EDITOR RENDER ENGINE ---
+        // --- RIGHT-HAND NODE INSPECTOR RENDER ENGINE ---
         function renderEditor() {
             const workspace = document.getElementById('editorWorkspace');
             const currentNode = appState.nodes[appState.activeNodeId];
@@ -480,18 +585,18 @@
 
             if (currentNode.type === "end") {
                 workspace.innerHTML = `
-                    <div class="space-y-6">
+                    <div class="space-y-5">
                         <div class="space-y-2">
-                            <label class="block text-sm font-black text-slate-700 uppercase tracking-wider">What the Bot Says (Goodbye Message):</label>
+                            <label class="block text-sm font-black text-slate-800 uppercase tracking-wider">What the Bot Says (Goodbye):</label>
                             <textarea oninput="updateNodeText(this.value)" 
                                       placeholder="Type a final goodbye message..." 
-                                      class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brandBlue/20 focus:border-brandBlue focus:outline-none transition-all text-base font-semibold min-h-[120px] text-slate-800">${currentNode.text}</textarea>
+                                      class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-brandBlue/30 focus:border-brandBlue focus:outline-none transition-all text-sm font-semibold min-h-[120px] text-slate-900 placeholder:text-slate-500">${currentNode.text}</textarea>
                         </div>
-                        <div class="p-4 bg-rose-50 border border-rose-100 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-4">
-                            <div class="text-xs text-rose-700 font-medium">
-                                <strong>Ending Block:</strong> The chat simulation will automatically stop and present a restart flow sequence here.
+                        <div class="p-4 bg-rose-50 border border-rose-200 rounded-xl flex flex-col gap-3">
+                            <div class="text-sm text-rose-900 font-medium">
+                                <strong>Ending Block:</strong> The chat simulation stops and offers a restart here.
                             </div>
-                            <button onclick="revertFromEnd()" class="px-4 py-2 bg-white hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold rounded-lg text-xs transition-colors shadow-sm whitespace-nowrap">
+                            <button onclick="revertFromEnd()" class="w-full px-3 py-2.5 bg-white hover:bg-rose-100 text-rose-800 border border-rose-300 font-bold rounded-lg text-sm transition-colors shadow-sm">
                                 Restore to regular block
                             </button>
                         </div>
@@ -500,65 +605,71 @@
                 return;
             }
 
+            const hasAutoContinue = currentNode.branches.some(b => b.isNext);
+            const hasChoices = currentNode.branches.some(b => !b.isNext);
+
             let branchesListHTML = "";
             if (currentNode.branches.length === 0) {
                 branchesListHTML = `
-                    <div class="text-center py-6 border-2 border-dashed border-slate-100 rounded-xl bg-slate-50/50 text-xs text-slate-400 font-semibold">
-                        Create custom path branching options using the actions toolbox interface controls below.
+                    <div class="text-center py-5 px-3 border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 text-sm text-slate-600 font-semibold">
+                        Click <strong>+</strong> under this node on the canvas, or use the buttons below to add a branch.
                     </div>
                 `;
             } else {
                 currentNode.branches.forEach((branch, index) => {
                     const isNext = branch.isNext;
                     let borderClass = isNext ? 'border-l-4 border-l-brandPurple' : 'border-l-4 border-l-brandGreen';
-                    let labelType = isNext ? '[Next Step]' : '[Choice Option]';
+                    let labelType = isNext ? 'Bot Continues' : 'User Response';
 
                     branchesListHTML += `
-                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 p-3 bg-slate-50 rounded-xl border border-slate-100 ${borderClass}">
-                            <div class="flex items-center gap-2 flex-1">
-                                <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider">${labelType}</span>
-                                <input type="text" 
-                                       value="${branch.text}" 
-                                       oninput="updateBranchLabel(${index}, this.value)" 
-                                       placeholder="Label text..." 
-                                       class="flex-1 bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-slate-200 text-slate-800"
-                                       ${isNext ? 'disabled' : ''}>
+                        <div class="flex flex-col gap-2 p-3 bg-slate-50 rounded-xl border border-slate-200 ${borderClass}">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-black text-slate-700 uppercase tracking-wider">${labelType}</span>
+                                <div class="flex items-center gap-1.5">
+                                    <button onclick="navigateTo('${branch.targetId}')" class="px-3 py-1 bg-brandBlue text-white hover:bg-opacity-90 font-bold text-xs rounded-md transition-colors shadow-sm">
+                                        Edit
+                                    </button>
+                                    <button onclick="removeBranch(${index})" class="p-1.5 bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 rounded-md transition-colors" title="Delete branch" aria-label="Delete branch">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                                    </button>
+                                </div>
                             </div>
-                            <div class="flex items-center gap-2 justify-end">
-                                <button onclick="navigateTo('${branch.targetId}')" class="px-3 py-1.5 bg-brandBlue text-white hover:bg-opacity-90 font-bold text-xs rounded-lg transition-colors shadow-sm">
-                                    Edit Block
-                                </button>
-                                <button onclick="removeBranch(${index})" class="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg transition-colors">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-                                </button>
-                            </div>
+                            <input type="text" 
+                                   value="${escapeHTML(branch.text)}" 
+                                   oninput="updateBranchLabel(${index}, this.value)" 
+                                   placeholder="Label text..." 
+                                   class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brandBlue/30 text-slate-900 placeholder:text-slate-500"
+                                   ${isNext ? 'disabled' : ''}>
                         </div>
                     `;
                 });
             }
 
             workspace.innerHTML = `
-                <div class="space-y-6">
+                <div class="space-y-5">
                     <div class="space-y-2">
-                        <label class="block text-sm font-black text-slate-700 uppercase tracking-wider">What the Bot Says:</label>
+                        <label class="block text-sm font-black text-slate-800 uppercase tracking-wider">What the Bot Says:</label>
                         <textarea oninput="updateNodeText(this.value)" 
                                   placeholder="${currentNode.id === 'root' ? 'Type your welcome greeting message...' : 'Type what the bot says at this step...'}" 
-                                  class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brandBlue/20 focus:border-brandBlue focus:outline-none transition-all text-base font-semibold min-h-[120px] text-slate-800">${currentNode.text}</textarea>
+                                  class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-brandBlue/30 focus:border-brandBlue focus:outline-none transition-all text-sm font-semibold min-h-[120px] text-slate-900 placeholder:text-slate-500">${currentNode.text}</textarea>
                     </div>
 
-                    <div class="space-y-3">
-                        <label class="block text-sm font-black text-slate-700 uppercase tracking-wider">Choices & Navigation Pathways:</label>
+                    <div class="space-y-2.5">
+                        <label class="block text-sm font-black text-slate-800 uppercase tracking-wider">Choices & Pathways:</label>
                         <div class="space-y-2">${branchesListHTML}</div>
                     </div>
 
-                    <div class="pt-4 border-t border-slate-100 flex flex-wrap gap-2">
-                        <button onclick="addBranch(false)" class="flex-1 min-w-[140px] py-2.5 px-3 border border-brandGreen/40 hover:border-brandGreen bg-emerald-50/20 text-brandGreen font-bold rounded-xl text-sm transition-all">
-                            + Add User Response
+                    <div class="pt-3 border-t border-slate-200 flex flex-col gap-2">
+                        <button ${hasAutoContinue ? 'disabled' : 'onclick="addBranch(false)"'}
+                                class="w-full py-2.5 px-3 border font-bold rounded-xl text-sm transition-all ${hasAutoContinue ? 'border-slate-200 bg-slate-100 text-slate-500 cursor-not-allowed' : 'border-brandGreen/60 hover:border-brandGreen bg-emerald-50/50 text-brandGreen'}">
+                            + User Response
                         </button>
-                        <button onclick="addBranch(true)" class="flex-1 min-w-[140px] py-2.5 px-3 border border-brandPurple/40 hover:border-brandPurple bg-pink-50/20 text-brandPurple font-bold rounded-xl text-sm transition-all">
-                            Add "Next ↪️"
+                        <button ${hasChoices || hasAutoContinue ? 'disabled' : 'onclick="addBranch(true)"'}
+                                class="w-full py-2.5 px-3 border font-bold rounded-xl text-sm transition-all ${hasChoices || hasAutoContinue ? 'border-slate-200 bg-slate-100 text-slate-500 cursor-not-allowed' : 'border-brandPurple/60 hover:border-brandPurple bg-pink-50/50 text-brandPurple'}">
+                            ⬇️ Bot Continues
                         </button>
-                        <button onclick="setNodeAsEnd()" class="flex-1 min-w-[140px] py-2.5 px-3 border border-rose-200 hover:border-rose-400 bg-rose-50/20 text-rose-600 font-bold rounded-xl text-sm transition-all">
+                        ${hasChoices ? `<p class="text-xs text-slate-600 text-center">Remove user choices to use Bot Continues.</p>` : ''}
+                        <button onclick="setNodeAsEnd()" class="w-full py-2.5 px-3 border border-rose-300 hover:border-rose-500 bg-rose-50/50 text-rose-700 font-bold rounded-xl text-sm transition-all">
                             🛑 End Conversation
                         </button>
                     </div>
@@ -584,7 +695,11 @@
             }, { passive: false });
 
             container.addEventListener('mousedown', (e) => {
-                if(e.target.closest('button')) return; // Allow node buttons to fire click events cleanly
+                if (e.target.closest('button')) return;
+                if (openAddMenuNodeId !== null) {
+                    openAddMenuNodeId = null;
+                    renderFlowMap();
+                }
                 appState.isDragging = true;
                 appState.startX = e.clientX - appState.panX;
                 appState.startY = e.clientY - appState.panY;
@@ -604,13 +719,13 @@
 
         function applyTransformLayoutProperties() {
             const canvas = document.getElementById('flowCanvas');
-            if(canvas) {
+            if (canvas) {
                 canvas.style.transform = `translate(${appState.panX}px, ${appState.panY}px) scale(${appState.zoom})`;
             }
         }
 
         function resetZoomPan() {
-	    appState.zoom = 1.0;
+            appState.zoom = 1.0;
             appState.needsSnap = true;
             renderFlowMap();
         }
@@ -620,15 +735,16 @@
         // ==========================================
         function renderFlowMap() {
             const nodesContainer = document.getElementById('flowNodesContainer');
+            const labelsContainer = document.getElementById('flowLabelsContainer');
             const svgElement = document.getElementById('flowSVG');
-            if (!nodesContainer || !svgElement) return;
+            if (!nodesContainer || !labelsContainer || !svgElement) return;
 
             nodesContainer.innerHTML = '';
-            // Clear existing connector tracks cleanly
+            labelsContainer.innerHTML = '';
             svgElement.innerHTML = `
                 <defs>
-                    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-                        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#94A3B8"/>
+                    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
                     </marker>
                 </defs>
             `;
@@ -659,85 +775,175 @@
 
             computeLayout("root", 0);
 
-            const nodeWidth = 110;
-            const nodeHeight = 46;
-            const hGap = 130;
-            const vGap = 90;
+            const nodeWidth = 152;
+            const nodeHeight = 62;
+            const hGap = 180;
+            const vGap = 132;
 
-            const baseWidth = Math.max(800, leafCount * hGap + 100);
-            const baseHeight = Math.max(600, (maxDepth + 2) * vGap);
+            const baseWidth = Math.max(840, leafCount * hGap + 160);
+            const baseHeight = Math.max(640, (maxDepth + 2) * vGap + 100);
 
             const canvas = document.getElementById('flowCanvas');
             canvas.style.width = `${baseWidth}px`;
             canvas.style.height = `${baseHeight}px`;
 
-	    // --- NEW: DYNAMIC VIEWPORT CAMERA SNAPPING CONTROLLER ---
             if (appState.needsSnap) {
                 const container = document.getElementById('flowMapContainer');
                 if (container && positions["root"]) {
-                    // Calculate exact layout positions matching current configuration definitions
-                    const rootX = positions["root"].order * hGap + 30;
-                    const rootY = positions["root"].depth * vGap + 30;
+                    const rootX = positions["root"].order * hGap + 40;
+                    const rootY = positions["root"].depth * vGap + 40;
                     
-                    // Center horizontally relative to container width, offset by root width
                     appState.panX = (container.clientWidth / 2) - (rootX + nodeWidth / 2) * appState.zoom;
-                    // Position vertically with a clean 40px padding down from the top edge
                     appState.panY = 40 - (rootY * appState.zoom);
-                    
-                    appState.needsSnap = false; // Turn off flag until next file load or view reset
+                    appState.needsSnap = false;
                 }
             }
 
+            if (appState.needsFocus) {
+                const container = document.getElementById('flowMapContainer');
+                const activePos = positions[appState.activeNodeId];
+                if (container && activePos) {
+                    const targetX = activePos.order * hGap + 40;
+                    const targetY = activePos.depth * vGap + 40;
 
-            // Draw HTML Node Coordinates Layout
+                    canvas.style.transition = 'transform 0.35s ease-out';
+
+                    appState.panX = (container.clientWidth / 2) - (targetX + nodeWidth / 2) * appState.zoom;
+                    appState.panY = (container.clientHeight / 2) - (targetY + nodeHeight / 2) * appState.zoom;
+                    appState.needsFocus = false;
+
+                    setTimeout(() => {
+                        if (canvas) canvas.style.transition = '';
+                    }, 380);
+                }
+            }
+
+            // Draw HTML Node Coordinates Layout + Bottom Action Bar ("+" and "×" side by side)
             Object.keys(positions).forEach(nodeId => {
                 const pos = positions[nodeId];
                 const node = appState.nodes[nodeId];
                 if (!node) return;
 
-                const x = pos.order * hGap + 30;
-                const y = pos.depth * vGap + 30;
+                const x = pos.order * hGap + 40;
+                const y = pos.depth * vGap + 40;
 
                 pos.actualX = x + nodeWidth / 2;
                 pos.actualY = y + nodeHeight / 2;
 
                 const nodeBtn = document.createElement('button');
-                nodeBtn.className = "absolute pointer-events-auto px-2 py-1 text-center text-[10px] font-bold rounded-xl border-2 transition-all duration-150 shadow-sm flex flex-col items-center justify-center hover:shadow-md";
+                nodeBtn.className = "absolute pointer-events-auto px-3 py-2 text-center text-xs font-bold rounded-xl border-2 transition-all duration-150 shadow-sm flex flex-col items-center justify-center hover:shadow-md";
                 nodeBtn.style.width = `${nodeWidth}px`;
                 nodeBtn.style.height = `${nodeHeight}px`;
                 nodeBtn.style.left = `${x}px`;
                 nodeBtn.style.top = `${y}px`;
 
-                let colors = "bg-white border-slate-200 text-slate-700 hover:border-slate-300";
+                let colors = "bg-white border-slate-300 text-slate-900 hover:border-slate-500";
+                let subLabelColor = "text-slate-600";
                 if (nodeId === appState.activeNodeId) {
-                    colors = "bg-pink-50 border-brandPurple text-brandPurple ring-4 ring-pink-100";
+                    colors = "bg-pink-50 border-brandPurple text-slate-900 ring-4 ring-pink-200";
+                    subLabelColor = "text-brandPurple";
                 } else if (node.type === "end") {
-                    colors = "bg-rose-50 border-rose-300 text-rose-700 hover:bg-rose-100/50";
+                    colors = "bg-rose-50 border-rose-400 text-rose-900 hover:bg-rose-100/70";
+                    subLabelColor = "text-rose-700";
                 } else if (nodeId === "root") {
-                    colors = "bg-blue-50 border-brandBlue text-brandBlue hover:bg-blue-100/50";
+                    colors = "bg-blue-50 border-brandBlue text-slate-900 hover:bg-blue-100/70";
+                    subLabelColor = "text-brandBlue";
                 }
                 nodeBtn.className += ` ${colors}`;
 
-                let headerLabel = nodeId === "root" ? "Start" : node.type === "end" ? "End State" : "Step";
-                let displayTitle = node.title.length > 14 ? node.title.substring(0, 12) + "..." : node.title;
+                let headerLabel = nodeId === "root" ? "START" : node.type === "end" ? "END STATE" : "STEP";
+                let previewText = node.text.trim()
+                    ? node.text.trim()
+                    : (nodeId === 'root' ? 'Welcome Greeting' : node.title);
+                if (previewText.length > 20) previewText = previewText.substring(0, 18) + "...";
 
                 nodeBtn.innerHTML = `
-                    <span class="text-[8px] font-black uppercase tracking-wider text-slate-400 leading-none">${headerLabel}</span>
-                    <span class="truncate w-full block mt-0.5">${nodeId === 'root' ? 'Greeting' : displayTitle}</span>
+                    <span class="text-[11px] font-black uppercase tracking-wider leading-tight ${subLabelColor}">${headerLabel}</span>
+                    <span class="truncate w-full block mt-0.5 text-xs font-bold">${escapeHTML(previewText)}</span>
                 `;
 
                 nodeBtn.onclick = (e) => {
                     e.stopPropagation();
                     appState.historyStack = [];
                     appState.activeNodeId = nodeId;
+                    openAddMenuNodeId = null;
                     renderEditor();
                     renderFlowMap();
                 };
 
                 nodesContainer.appendChild(nodeBtn);
+
+                // Bottom Action Bar: "+" and "×" side by side centered under the node
+                const hasAutoContinue = (node.branches || []).some(b => b.isNext);
+                const hasChoices = (node.branches || []).some(b => !b.isNext);
+                const showPlus = node.type !== "end" && !hasAutoContinue;
+                const showDelete = nodeId !== "root";
+
+                if (showPlus || showDelete) {
+                    const actionBar = document.createElement('div');
+                    actionBar.className = "absolute pointer-events-auto flex items-center justify-center gap-1.5 z-30 transform -translate-x-1/2";
+                    actionBar.style.left = `${x + nodeWidth / 2}px`;
+                    actionBar.style.top = `${y + nodeHeight - 12}px`;
+
+                    if (showPlus) {
+                        const plusBtn = document.createElement('button');
+                        plusBtn.className = "w-7 h-7 rounded-full bg-brandBlue hover:bg-brandPurple text-white font-black text-base shadow-md flex items-center justify-center transition-transform hover:scale-110";
+                        plusBtn.innerText = "+";
+                        plusBtn.title = "Add branch from this step";
+                        plusBtn.setAttribute("aria-label", "Add branch from this step");
+                        plusBtn.onclick = (e) => {
+                            e.stopPropagation();
+                            appState.activeNodeId = nodeId;
+                            openAddMenuNodeId = openAddMenuNodeId === nodeId ? null : nodeId;
+                            renderEditor();
+                            renderFlowMap();
+                        };
+                        actionBar.appendChild(plusBtn);
+                    }
+
+                    if (showDelete) {
+                        const delBtn = document.createElement('button');
+                        delBtn.className = "w-7 h-7 rounded-full bg-white hover:bg-rose-600 text-slate-700 hover:text-white border-2 border-slate-300 hover:border-rose-600 font-black text-sm shadow-md flex items-center justify-center transition-all hover:scale-110";
+                        delBtn.innerText = "×";
+                        delBtn.title = "Delete this step";
+                        delBtn.setAttribute("aria-label", "Delete this step");
+                        delBtn.onclick = (e) => {
+                            e.stopPropagation();
+                            deleteNode(nodeId);
+                        };
+                        actionBar.appendChild(delBtn);
+                    }
+
+                    nodesContainer.appendChild(actionBar);
+
+                    // Floating quick-add popover when "+" is clicked
+                    if (showPlus && openAddMenuNodeId === nodeId) {
+                        const popover = document.createElement('div');
+                        popover.className = "absolute pointer-events-auto bg-white border-2 border-slate-300 rounded-xl shadow-xl p-1.5 flex flex-col gap-1 z-40 w-52";
+                        popover.style.left = `${x + nodeWidth / 2 - 104}px`;
+                        popover.style.top = `${y + nodeHeight + 22}px`;
+                        popover.onclick = (e) => e.stopPropagation();
+
+                        popover.innerHTML = `
+                            <button onclick="openAddMenuNodeId=null; addBranch(false);" class="text-left px-3 py-2 rounded-lg text-sm font-bold text-brandGreen hover:bg-emerald-50 transition-colors">
+                                + User Response
+                            </button>
+                            <button ${hasChoices ? 'disabled' : `onclick="openAddMenuNodeId=null; addBranch(true);"`}
+                                    class="text-left px-3 py-2 rounded-lg text-sm font-bold transition-colors ${hasChoices ? 'text-slate-500 bg-slate-100 cursor-not-allowed' : 'text-brandPurple hover:bg-pink-50'}"
+                                    title="${hasChoices ? 'Remove choices first' : 'Bot keeps talking without waiting for the user'}">
+                                ⬇️ Bot Continues
+                                ${hasChoices ? '<span class="block text-xs font-medium text-slate-600 mt-0.5">Remove choices first</span>' : ''}
+                            </button>
+                            <button onclick="openAddMenuNodeId=null; setNodeAsEnd();" class="text-left px-3 py-2 rounded-lg text-sm font-bold text-rose-700 hover:bg-rose-50 transition-colors">
+                                🛑 End Conversation
+                            </button>
+                        `;
+                        nodesContainer.appendChild(popover);
+                    }
+                }
             });
 
-            // Draw Connection Path Vectors
+            // Draw Connection Path Vectors + Clickable High-Contrast Midpoint Pill Labels
             Object.keys(positions).forEach(nodeId => {
                 const node = appState.nodes[nodeId];
                 if (!node || node.type === "end") return;
@@ -749,21 +955,43 @@
                     if (!childPos) return;
 
                     const x1 = parentPos.actualX;
-                    const y1 = parentPos.actualY + (nodeHeight / 2);
+                    const y1 = parentPos.actualY + (nodeHeight / 2) + 8;
                     const x2 = childPos.actualX;
-                    const y2 = childPos.childY ? childPos.childY : childPos.actualY - (nodeHeight / 2);
+                    const y2 = childPos.actualY - (nodeHeight / 2);
 
                     const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-                    const ctrlDist = Math.min(40, Math.abs(y2 - y1) * 0.5);
+                    const ctrlDist = Math.min(44, Math.abs(y2 - y1) * 0.5);
                     const d = `M ${x1} ${y1} C ${x1} ${y1 + ctrlDist}, ${x2} ${y2 - ctrlDist}, ${x2} ${y2}`;
 
                     path.setAttribute("d", d);
                     path.setAttribute("fill", "none");
-                    path.setAttribute("stroke", branch.isNext ? "#BD519D" : "#94A3B8");
-                    path.setAttribute("stroke-width", "2");
+                    path.setAttribute("stroke", branch.isNext ? "#9D3B82" : "#475569");
+                    path.setAttribute("stroke-width", "2.5");
                     path.setAttribute("marker-end", "url(#arrow)");
-
                     svgElement.appendChild(path);
+
+                    // Clickable midpoint choice label pill (opens parent node to edit)
+                    const midX = (x1 + x2) / 2;
+                    const midY = (y1 + y2) / 2;
+                    const labelPill = document.createElement('button');
+                    labelPill.className = `absolute pointer-events-auto px-2.5 py-1 rounded-full text-xs font-bold shadow-sm border whitespace-nowrap max-w-[128px] truncate transform -translate-x-1/2 -translate-y-1/2 transition-all cursor-pointer hover:shadow-md ${
+                        branch.isNext
+                            ? 'bg-pink-50 text-brandPurple border-brandPurple/50 hover:border-brandPurple'
+                            : 'bg-white text-slate-900 border-slate-300 hover:border-brandBlue hover:text-brandBlue'
+                    }`;
+                    labelPill.style.left = `${midX}px`;
+                    labelPill.style.top = `${midY}px`;
+                    labelPill.innerText = branch.isNext ? 'Auto-continue' : branch.text;
+                    labelPill.title = branch.isNext ? 'Click to view parent step' : 'Click to edit this choice in the parent step';
+                    labelPill.onclick = (e) => {
+                        e.stopPropagation();
+                        appState.historyStack = [];
+                        appState.activeNodeId = nodeId;
+                        openAddMenuNodeId = null;
+                        renderEditor();
+                        renderFlowMap();
+                    };
+                    labelsContainer.appendChild(labelPill);
                 });
             });
 
@@ -811,14 +1039,12 @@
                 return;
             }
 
-            // CHECK FOR AUTOMATED SEQUENTIAL NEXT STEPS
             const nextContinuationBranch = node.branches.find(b => b.isNext);
             if (nextContinuationBranch) {
-                // Spawn animated inline typing loader block indicator
                 const typingBlock = document.createElement('div');
                 typingBlock.id = "simTypingIndicator";
-                typingBlock.className = "flex justify-start items-center gap-1.5 px-4 py-2 text-slate-400 text-xs font-semibold italic animate-pulse";
-                typingBlock.innerHTML = `<span>Bot is typing</span><span class="w-1 h-1 rounded-full bg-slate-400 animate-bounce"></span>`;
+                typingBlock.className = "flex justify-start items-center gap-1.5 px-4 py-2 text-slate-600 text-xs font-semibold italic animate-pulse";
+                typingBlock.innerHTML = `<span>Bot is typing</span><span class="w-1.5 h-1.5 rounded-full bg-slate-600 animate-bounce"></span>`;
                 chatDisplay.appendChild(typingBlock);
                 chatDisplay.scrollTop = chatDisplay.scrollHeight;
 
@@ -831,10 +1057,9 @@
                 return;
             }
 
-            // RENDER STANDARD INTERACTIVE CHOICE SELECTION BUTTONS
             node.branches.forEach(branch => {
                 const btn = document.createElement('button');
-                btn.className = "px-5 py-2 bg-brandGreen text-white hover:bg-opacity-90 rounded-full font-bold text-xs transition-all shadow-sm";
+                btn.className = "px-5 py-2.5 bg-brandGreen text-white hover:bg-opacity-90 rounded-full font-bold text-sm transition-all shadow-sm";
                 btn.innerText = branch.text;
 
                 btn.onclick = () => {
@@ -858,14 +1083,14 @@
             if (speaker === 'bot') {
                 wrapper.className = "flex justify-start";
                 wrapper.innerHTML = `
-                    <div class="msg-bubble bot bg-brandBlue text-white px-4 py-2.5 shadow-sm text-sm font-semibold">
+                    <div class="msg-bubble bot bg-brandBlue text-white px-4 py-3 shadow-sm text-sm font-semibold">
                         ${formattedText}
                     </div>
                 `;
             } else {
                 wrapper.className = "flex justify-end";
                 wrapper.innerHTML = `
-                    <div class="msg-bubble user bg-brandGreen text-white px-4 py-2.5 shadow-sm text-sm font-semibold">
+                    <div class="msg-bubble user bg-brandGreen text-white px-4 py-3 shadow-sm text-sm font-semibold">
                         ${formattedText}
                     </div>
                 `;
@@ -878,7 +1103,7 @@
         function appendRestartButton() {
             const choicePanel = document.getElementById('chatChoiceControls');
             const restartBtn = document.createElement('button');
-            restartBtn.className = "px-6 py-2.5 bg-slate-700 text-white hover:bg-slate-800 rounded-full font-bold text-xs transition-all shadow-sm";
+            restartBtn.className = "px-6 py-2.5 bg-slate-800 text-white hover:bg-slate-900 rounded-full font-bold text-sm transition-all shadow-sm";
             restartBtn.innerText = "Start Conversation Over";
             restartBtn.onclick = resetSimulation;
             choicePanel.appendChild(restartBtn);
@@ -894,22 +1119,22 @@
             },
             {
                 title: "Two Ways to Work: Build vs. Test",
-                body: "Switch between your work areas using the centered toggle mode bar right above your workspace columns: <br><br>• <strong>🛠️ Build Mode:</strong> Wire your logic architecture scripts using cards and an auto-updating interactive map canvas layout.<br>• <strong>💬 Test Mode:</strong> Jump inside a phone simulation sandbox to chat with your bot live!",
+                body: "Switch between your work areas using the centered toggle bar above your workspace:<br><br>• <strong>🛠️ Build Mode:</strong> Grow your flowchart visually on the left canvas and edit each step's details on the right.<br>• <strong>💬 Test Mode:</strong> Jump inside a phone simulation sandbox to chat with your bot live!",
                 tab: "build"
             },
             {
-                title: "Your Starting Line: Welcome Greeting",
-                body: "Every conversation starts here. Write your opening script into the 'What the Bot Says' prompt input area. This is the first sequence users read when your simulation boots up.",
+                title: "Build Directly on the Flowchart Canvas",
+                body: "Click any node on the <strong>Flowchart Canvas</strong> to inspect and edit what the bot says in the sidebar on the right. To grow your conversation, click the blue <strong>+</strong> button directly underneath any node. Click the <strong>×</strong> button to delete a step.",
                 tab: "build"
             },
             {
                 title: "Branching Out with Action Buttons",
-                body: "Control how narrative paths unfold using the toolbox at the bottom of the card workspace editor:<br><br>• <strong class=\"text-brandGreen\">+ Add User Response:</strong> Spawns user response options (like 'Yes' or 'No') to split paths.<br>• <strong class=\"text-brandPurple\">Add \"Next ↪️\":</strong> Generates consecutive continuous statements without requiring input actions.<br>• <strong class=\"text-rose-600\">🛑 End Conversation:</strong> Stops dialogue paths and triggers a conversation reset.",
+                body: "Each node lets you choose how the conversation continues:<br><br>• <strong class=\"text-brandGreen\">+ User Response:</strong> Spawns user response options (like 'Yes' or 'No') to split paths.<br>• <strong class=\"text-brandPurple\">⬇️ Bot Continues:</strong> Chains consecutive bot messages without waiting for a user reply.<br>• <strong class=\"text-rose-700\">🛑 End Conversation:</strong> Stops dialogue paths and triggers a conversation reset.",
                 tab: "build"
             },
             {
-                title: "Simulate and Export Your Layouts",
-                body: "As your canvas workspace grows, scroll to zoom in/out and click-and-drag empty grid spaces to pan around your flowchart. Once you are finished, click <strong>Export File</strong> to save your JSON data configuration directly to disk!",
+                title: "Simulate and Export Your Flowchart",
+                body: "As your flowchart grows, scroll to zoom in/out and click-and-drag empty grid spaces to pan around. Once you are finished, click <strong>Export File</strong> to save your JSON configuration directly to disk!",
                 tab: "build"
             }
         ];
@@ -941,7 +1166,7 @@
 
             document.getElementById('tourContent').innerHTML = `
                 <h3 class="text-xl font-black text-brandBlue tracking-wide leading-snug">${stepData.title}</h3>
-                <p class="text-sm text-slate-600 font-medium leading-relaxed">${stepData.body}</p>
+                <p class="text-sm text-slate-700 font-medium leading-relaxed">${stepData.body}</p>
             `;
 
             const progressPct = ((currentTourStep + 1) / tourSteps.length) * 100;
@@ -977,7 +1202,6 @@
             }
         }
 
-        // Window resize binding updates map layouts matching layouts
         window.addEventListener('resize', renderFlowMap);
     </script>
 </body>
